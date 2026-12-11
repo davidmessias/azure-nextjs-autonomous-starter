@@ -4,4 +4,5 @@
 *.tfstate
 *.tfstate.*
 *.tfplan
+tfplan
 node_modules/

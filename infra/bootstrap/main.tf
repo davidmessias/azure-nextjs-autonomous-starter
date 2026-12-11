@@ -12,7 +12,7 @@ provider "azurerm" {
 
 variable "location" {
   type    = string
-  default = "westeurope"
+  default = "germanywestcentral"
 }
 
 locals {
@@ -25,16 +25,18 @@ locals {
   }
 }
 
-resource "azurerm_resource_group" "project" {
+resource "azurerm_resource_group" "tfstate" {
   name     = local.resource_group_name
   location = var.location
   tags     = local.tags
 }
 
+data "azurerm_client_config" "current" {}
+
 resource "azurerm_storage_account" "tfstate" {
   name                            = "sttfstatedavidmessias"
-  resource_group_name             = azurerm_resource_group.project.name
-  location                        = azurerm_resource_group.project.location
+  resource_group_name             = azurerm_resource_group.tfstate.name
+  location                        = azurerm_resource_group.tfstate.location
   account_tier                    = "Standard"
   account_replication_type        = "LRS"
   allow_nested_items_to_be_public = false
@@ -45,8 +47,16 @@ resource "azurerm_storage_account" "tfstate" {
   }
 }
 
+# Data-plane access is required to create the container and use the AAD-only backend.
+resource "azurerm_role_assignment" "deployer_blob" {
+  scope                = azurerm_storage_account.tfstate.id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = data.azurerm_client_config.current.object_id
+}
+
 resource "azurerm_storage_container" "tfstate" {
   name                  = "tfstate"
   storage_account_id    = azurerm_storage_account.tfstate.id
   container_access_type = "private"
+  depends_on            = [azurerm_role_assignment.deployer_blob]
 }
