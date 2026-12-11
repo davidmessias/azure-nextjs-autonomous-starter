@@ -12,6 +12,7 @@ jobs:
         deploy:
           steps:
             - checkout: self
+            - template: install-terraform.yml
             - task: AzureCLI@2
               displayName: Terraform apply
               inputs:

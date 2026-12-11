@@ -16,6 +16,7 @@ stages:
       - job: TerraformPlan
         displayName: Terraform plan (dev)
         steps:
+          - template: templates/install-terraform.yml
           - task: AzureCLI@2
             inputs:
               azureSubscription: dev-sc-azure

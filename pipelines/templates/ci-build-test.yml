@@ -21,6 +21,7 @@ jobs:
         displayName: Build
         env:
           SKIP_ENV_VALIDATION: '1'
+      - template: install-terraform.yml
       - script: |
           terraform fmt -check -recursive
           terraform init -backend=false
