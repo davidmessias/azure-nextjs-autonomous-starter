@@ -18,7 +18,7 @@ stages:
         steps:
           - task: AzureCLI@2
             inputs:
-              azureSubscription: sc-azure-dev
+              azureSubscription: dev-sc-azure
               scriptType: bash
               scriptLocation: inlineScript
               addSpnToEnvironment: true
@@ -35,7 +35,7 @@ stages:
     condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
     jobs:
       - template: templates/terraform-deploy.yml
-        parameters: { environment: dev, serviceConnection: sc-azure-dev }
+        parameters: { environment: dev, serviceConnection: dev-sc-azure }
       - template: templates/playwright-e2e.yml
         parameters: { environment: dev, dependsOn: Deploy_dev }
 
@@ -44,7 +44,7 @@ stages:
     dependsOn: Dev
     jobs:
       - template: templates/terraform-deploy.yml
-        parameters: { environment: test, serviceConnection: sc-azure-test }
+        parameters: { environment: test, serviceConnection: test-sc-azure }
       - template: templates/playwright-e2e.yml
         parameters: { environment: test, dependsOn: Deploy_test, grep: '@smoke' }
 
@@ -53,6 +53,6 @@ stages:
     dependsOn: Test
     jobs:
       - template: templates/terraform-deploy.yml
-        parameters: { environment: prd, serviceConnection: sc-azure-prd }
+        parameters: { environment: prd, serviceConnection: prd-sc-azure }
       - template: templates/playwright-e2e.yml
         parameters: { environment: prd, dependsOn: Deploy_prd, grep: '@smoke' }

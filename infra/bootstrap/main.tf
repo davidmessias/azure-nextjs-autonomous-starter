@@ -16,11 +16,12 @@ variable "location" {
 }
 
 locals {
-  resource_group_name = "rg-nextjs-autonomous"
+  resource_group_name = "shared-rg-tfstate"
   tags = {
-    project    = "azure-nextjs-autonomous-starter"
-    repository = "davidmessias/azure-nextjs-autonomous-starter"
-    managed-by = "terraform"
+    project     = "azure-nextjs-autonomous-starter"
+    repository  = "davidmessias/azure-nextjs-autonomous-starter"
+    managed-by  = "terraform"
+    environment = "shared"
   }
 }
 

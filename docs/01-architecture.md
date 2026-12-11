@@ -1,8 +1,10 @@
 # Architecture
 
-All environments share ONE resource group, `rg-nextjs-autonomous` (created by `infra/bootstrap`, which also hosts Terraform state). Environments are separated by resource name: an Azure Static Web App `swa-nextjs-<env>` (Free tier, system-assigned identity) and a Key Vault `kv-nextjs-<env>` (RBAC), for `dev`, `test`, `prd`. State: `sttfstatedavidmessias`, container `tfstate`, one key per environment.
+Each environment (`dev`, `test`, `prd`) has its own resource group `<env>-rg-nextjs`, containing a Static Web App `<env>-swa-nextjs` (Free tier, system-assigned identity) and a Key Vault `<env>-kv-nextjs` (RBAC). Terraform state is shared: resource group `shared-rg-tfstate`, storage account `sttfstatedavidmessias` (no hyphens allowed in storage names), container `tfstate`, one key per environment.
 
-**Mandatory rule:** every Azure resource for this project lives in `rg-nextjs-autonomous` and carries the tags `project=azure-nextjs-autonomous-starter`, `repository`, `managed-by=terraform` (plus `environment` for env resources). Module resources must accept and apply a `tags` variable.
+**Naming convention (mandatory):** `<env>-<resource-type>-<workload>` with the environment as the PREFIX (`dev`, `test`, `prd`; `shared` for cross-environment resources). Never put the environment at the end.
+
+**Tagging (mandatory):** every Azure resource carries `project=azure-nextjs-autonomous-starter`, `repository=davidmessias/azure-nextjs-autonomous-starter`, `managed-by=terraform` and `environment=<env|shared>`. Module resources must accept and apply a `tags` variable.
 
 ```mermaid
 flowchart LR
