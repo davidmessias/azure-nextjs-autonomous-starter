@@ -33,6 +33,15 @@ resource "azurerm_resource_group" "tfstate" {
 
 data "azurerm_client_config" "current" {}
 
+# Per-environment resource groups are created here so the Azure DevOps service
+# connections can be scoped to them before any environment is deployed.
+resource "azurerm_resource_group" "env" {
+  for_each = toset(["dev", "test", "prd"])
+  name     = "${each.key}-rg-nextjs"
+  location = var.location
+  tags     = merge(local.tags, { environment = each.key })
+}
+
 resource "azurerm_storage_account" "tfstate" {
   name                            = "sttfstatedavidmessias"
   resource_group_name             = azurerm_resource_group.tfstate.name

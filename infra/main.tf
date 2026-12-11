@@ -16,6 +16,8 @@ terraform {
 provider "azurerm" {
   features {}
   storage_use_azuread = true
+  # The pipeline identity only has resource-group scope, so it cannot register providers.
+  resource_provider_registrations = "none"
 }
 
 data "azurerm_client_config" "current" {}
@@ -29,17 +31,16 @@ locals {
   }
 }
 
-resource "azurerm_resource_group" "this" {
-  name     = "${var.environment}-rg-nextjs"
-  location = var.location
-  tags     = local.tags
+# Created by infra/bootstrap.
+data "azurerm_resource_group" "this" {
+  name = "${var.environment}-rg-nextjs"
 }
 
 module "static_web_app" {
   source              = "./modules/static_web_app"
   name                = "${var.environment}-swa-nextjs"
   location            = var.location
-  resource_group_name = azurerm_resource_group.this.name
+  resource_group_name = data.azurerm_resource_group.this.name
   tags                = local.tags
 }
 
@@ -47,7 +48,7 @@ module "key_vault" {
   source               = "./modules/key_vault"
   name                 = "${var.environment}-kv-nextjs"
   location             = var.location
-  resource_group_name  = azurerm_resource_group.this.name
+  resource_group_name  = data.azurerm_resource_group.this.name
   tenant_id            = data.azurerm_client_config.current.tenant_id
   reader_principal_ids = [module.static_web_app.principal_id]
   tags                 = local.tags
