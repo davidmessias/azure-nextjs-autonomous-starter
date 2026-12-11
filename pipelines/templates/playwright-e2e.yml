@@ -11,7 +11,7 @@ jobs:
   - job: E2E_${{ parameters.environment }}
     dependsOn: ${{ parameters.dependsOn }}
     variables:
-      BASE_URL: $[ dependencies.${{ parameters.dependsOn }}.outputs['deploy.tf.baseUrl'] ]
+      BASE_URL: $[ dependencies.${{ parameters.dependsOn }}.outputs['${{ parameters.dependsOn }}.tf.baseUrl'] ]
     steps:
       - task: NodeTool@0
         inputs: { versionSpec: '22.x' }
