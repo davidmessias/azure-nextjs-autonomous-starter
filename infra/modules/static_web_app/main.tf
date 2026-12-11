@@ -1,6 +1,7 @@
 variable "name" { type = string }
 variable "location" { type = string }
 variable "resource_group_name" { type = string }
+variable "tags" { type = map(string) }
 
 resource "azurerm_static_web_app" "this" {
   name                = var.name
@@ -8,6 +9,7 @@ resource "azurerm_static_web_app" "this" {
   resource_group_name = var.resource_group_name
   sku_tier            = "Free"
   sku_size            = "Free"
+  tags                = var.tags
 
   identity {
     type = "SystemAssigned"

@@ -15,19 +15,30 @@ variable "location" {
   default = "westeurope"
 }
 
-resource "azurerm_resource_group" "tfstate" {
-  name     = "rg-tfstate-shared"
+locals {
+  resource_group_name = "rg-nextjs-autonomous"
+  tags = {
+    project    = "azure-nextjs-autonomous-starter"
+    repository = "davidmessias/azure-nextjs-autonomous-starter"
+    managed-by = "terraform"
+  }
+}
+
+resource "azurerm_resource_group" "project" {
+  name     = local.resource_group_name
   location = var.location
+  tags     = local.tags
 }
 
 resource "azurerm_storage_account" "tfstate" {
   name                            = "sttfstatedavidmessias"
-  resource_group_name             = azurerm_resource_group.tfstate.name
-  location                        = azurerm_resource_group.tfstate.location
+  resource_group_name             = azurerm_resource_group.project.name
+  location                        = azurerm_resource_group.project.location
   account_tier                    = "Standard"
   account_replication_type        = "LRS"
   allow_nested_items_to_be_public = false
   shared_access_key_enabled       = false
+  tags                            = local.tags
   blob_properties {
     versioning_enabled = true
   }
