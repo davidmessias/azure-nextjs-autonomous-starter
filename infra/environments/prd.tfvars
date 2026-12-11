@@ -1,2 +1,2 @@
 environment = "prd"
-location    = "germanywestcentral"
+location    = "westeurope"

@@ -1,2 +1,2 @@
 environment = "test"
-location    = "germanywestcentral"
+location    = "westeurope"
