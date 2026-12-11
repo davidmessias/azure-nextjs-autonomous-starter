@@ -1,0 +1,31 @@
+jobs:
+  - job: CI
+    steps:
+      - script: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks detect --source . --no-banner
+        displayName: Gitleaks secret scan
+      - task: NodeTool@0
+        inputs: { versionSpec: '22.x' }
+      - script: npm ci
+        workingDirectory: app
+        displayName: Install
+      - script: npm run lint && npm run typecheck
+        workingDirectory: app
+        displayName: Lint and typecheck
+      - script: npm run test:unit
+        workingDirectory: app
+        displayName: Unit tests
+      - script: npm run build
+        workingDirectory: app
+        displayName: Build
+        env:
+          SKIP_ENV_VALIDATION: '1'
+      - script: |
+          terraform fmt -check -recursive
+          terraform init -backend=false
+          terraform validate
+        workingDirectory: infra
+        displayName: Terraform fmt and validate
+      - publish: app/.next
+        artifact: next-build

@@ -1,0 +1,27 @@
+parameters:
+  - name: environment
+    type: string
+  - name: dependsOn
+    type: string
+  - name: grep
+    type: string
+    default: ''
+
+jobs:
+  - job: E2E_${{ parameters.environment }}
+    dependsOn: ${{ parameters.dependsOn }}
+    steps:
+      - task: NodeTool@0
+        inputs: { versionSpec: '22.x' }
+      - script: npm ci && npx playwright install --with-deps chromium
+        workingDirectory: app
+      - script: npx playwright test ${{ iif(ne(parameters.grep, ''), format('--grep "{0}"', parameters.grep), '') }}
+        workingDirectory: app
+        displayName: Playwright
+        env:
+          BASE_URL: $(BASE_URL_${{ upper(parameters.environment) }})
+      - task: PublishTestResults@2
+        condition: always()
+        inputs:
+          testResultsFormat: JUnit
+          testResultsFiles: app/test-results/e2e-junit.xml

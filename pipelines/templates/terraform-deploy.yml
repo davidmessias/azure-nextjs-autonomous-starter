@@ -1,0 +1,34 @@
+parameters:
+  - name: environment
+    type: string
+  - name: serviceConnection
+    type: string
+
+jobs:
+  - deployment: Deploy_${{ parameters.environment }}
+    environment: ${{ parameters.environment }}
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+            - checkout: self
+            - task: AzureCLI@2
+              displayName: Terraform apply
+              inputs:
+                azureSubscription: ${{ parameters.serviceConnection }}
+                scriptType: bash
+                scriptLocation: inlineScript
+                addSpnToEnvironment: true
+                workingDirectory: infra
+                inlineScript: |
+                  export ARM_USE_OIDC=true ARM_CLIENT_ID=$servicePrincipalId ARM_TENANT_ID=$tenantId \
+                    ARM_OIDC_TOKEN=$idToken ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+                  terraform init -backend-config="key=${{ parameters.environment }}.tfstate"
+                  terraform apply -auto-approve -var-file=environments/${{ parameters.environment }}.tfvars
+                  echo "##vso[task.setvariable variable=swaToken;issecret=true]$(terraform output -raw static_web_app_api_key)"
+            - task: AzureStaticWebApp@0
+              displayName: Deploy to Static Web App
+              inputs:
+                app_location: app
+                output_location: ''
+                azure_static_web_apps_api_token: $(swaToken)

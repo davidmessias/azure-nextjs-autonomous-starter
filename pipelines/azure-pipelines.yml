@@ -1,0 +1,58 @@
+trigger:
+  branches:
+    include: [main]
+pr:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: CI
+    displayName: PR validation
+    jobs:
+      - template: templates/ci-build-test.yml
+      - job: TerraformPlan
+        displayName: Terraform plan (dev)
+        steps:
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: sc-azure-dev
+              scriptType: bash
+              scriptLocation: inlineScript
+              addSpnToEnvironment: true
+              workingDirectory: infra
+              inlineScript: |
+                export ARM_USE_OIDC=true ARM_CLIENT_ID=$servicePrincipalId ARM_TENANT_ID=$tenantId \
+                  ARM_OIDC_TOKEN=$idToken ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+                terraform init -backend-config="key=dev.tfstate"
+                terraform plan -input=false -var-file=environments/dev.tfvars
+
+  - stage: Dev
+    displayName: Deploy dev
+    dependsOn: CI
+    condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+    jobs:
+      - template: templates/terraform-deploy.yml
+        parameters: { environment: dev, serviceConnection: sc-azure-dev }
+      - template: templates/playwright-e2e.yml
+        parameters: { environment: dev, dependsOn: Deploy_dev }
+
+  - stage: Test
+    displayName: Deploy test
+    dependsOn: Dev
+    jobs:
+      - template: templates/terraform-deploy.yml
+        parameters: { environment: test, serviceConnection: sc-azure-test }
+      - template: templates/playwright-e2e.yml
+        parameters: { environment: test, dependsOn: Deploy_test, grep: '@smoke' }
+
+  - stage: Prd
+    displayName: Deploy production (approval on environment prd)
+    dependsOn: Test
+    jobs:
+      - template: templates/terraform-deploy.yml
+        parameters: { environment: prd, serviceConnection: sc-azure-prd }
+      - template: templates/playwright-e2e.yml
+        parameters: { environment: prd, dependsOn: Deploy_prd, grep: '@smoke' }
