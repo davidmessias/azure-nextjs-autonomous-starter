@@ -1,6 +1,6 @@
 # Architecture
 
-Each environment (`dev`, `test`, `prd`) has its own resource group `<env>-rg-nextjs`, containing a Static Web App `<env>-swa-nextjs` (Free tier, system-assigned identity) and a Key Vault `<env>-kv-nextjs` (RBAC). Terraform state is shared: resource group `shared-rg-tfstate`, storage account `sttfstatedavidmessias` (no hyphens allowed in storage names), container `tfstate`, one key per environment.
+Each environment (`dev`, `test`, `prd`) has its own resource group `<env>-rg-nextjs`, containing a Static Web App `<env>-swa-nextjs` (Free tier, no managed identity) and a Key Vault `<env>-kv-nextjs` (RBAC). Terraform state is shared: resource group `shared-rg-tfstate`, storage account `sttfstatedavidmessias` (no hyphens allowed in storage names), container `tfstate`, one key per environment.
 
 **Single region (mandatory):** all resources, including Terraform state, live in `eastus2` (East US 2). It is supported by Azure Static Web Apps and allowed on this subscription; `westeurope` is restricted for it by Azure (region access). Static Web App content is served from a global CDN.
 
@@ -11,7 +11,8 @@ Each environment (`dev`, `test`, `prd`) has its own resource group `<env>-rg-nex
 ```mermaid
 flowchart LR
   PR[GitHub PR] --> CI[Azure DevOps CI] --> Dev --> Test --> Approval --> Prd
-  SWA[Static Web App] -- managed identity --> KV[Key Vault]
+  PL[Pipeline OIDC identity] -- reads secrets --> KV[Key Vault]
+  PL -- sets app settings --> SWA[Static Web App]
 ```
 
 Terraform layout: `infra/bootstrap` (one-time state), `infra/modules/*`, `infra/environments/*.tfvars`.

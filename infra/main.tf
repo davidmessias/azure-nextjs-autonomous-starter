@@ -50,6 +50,6 @@ module "key_vault" {
   location             = var.location
   resource_group_name  = data.azurerm_resource_group.this.name
   tenant_id            = data.azurerm_client_config.current.tenant_id
-  reader_principal_ids = [module.static_web_app.principal_id]
+  reader_principal_ids = []
   tags                 = local.tags
 }
