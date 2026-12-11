@@ -1,2 +1,2 @@
 environment = "dev"
-location    = "westeurope"
+location    = "eastus2"

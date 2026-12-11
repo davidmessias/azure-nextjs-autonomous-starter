@@ -12,7 +12,7 @@ provider "azurerm" {
 
 variable "location" {
   type    = string
-  default = "westeurope"
+  default = "eastus2"
 }
 
 locals {
