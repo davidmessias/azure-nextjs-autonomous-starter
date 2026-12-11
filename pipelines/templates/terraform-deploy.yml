@@ -14,6 +14,7 @@ jobs:
             - checkout: self
             - template: install-terraform.yml
             - task: AzureCLI@2
+              name: tf
               displayName: Terraform apply
               inputs:
                 azureSubscription: ${{ parameters.serviceConnection }}
@@ -27,6 +28,7 @@ jobs:
                   terraform init -backend-config="key=${{ parameters.environment }}.tfstate"
                   terraform apply -auto-approve -var-file=environments/${{ parameters.environment }}.tfvars
                   echo "##vso[task.setvariable variable=swaToken;issecret=true]$(terraform output -raw static_web_app_api_key)"
+                  echo "##vso[task.setvariable variable=baseUrl;isOutput=true]https://$(terraform output -raw static_web_app_host)"
             - task: AzureStaticWebApp@0
               displayName: Deploy to Static Web App
               inputs:

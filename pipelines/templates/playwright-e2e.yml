@@ -10,6 +10,8 @@ parameters:
 jobs:
   - job: E2E_${{ parameters.environment }}
     dependsOn: ${{ parameters.dependsOn }}
+    variables:
+      BASE_URL: $[ dependencies.${{ parameters.dependsOn }}.outputs['deploy.tf.baseUrl'] ]
     steps:
       - task: NodeTool@0
         inputs: { versionSpec: '22.x' }
@@ -18,8 +20,6 @@ jobs:
       - script: npx playwright test ${{ iif(ne(parameters.grep, ''), format('--grep "{0}"', parameters.grep), '') }}
         workingDirectory: app
         displayName: Playwright
-        env:
-          BASE_URL: $(BASE_URL_${{ upper(parameters.environment) }})
       - task: PublishTestResults@2
         condition: always()
         inputs:

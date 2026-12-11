@@ -7,4 +7,4 @@ Pipeline: [pipelines/azure-pipelines.yml](../pipelines/azure-pipelines.yml).
 3. **Test:** terraform apply, deploy, Playwright `@smoke`.
 4. **Prd:** manual approval on the `prd` Azure DevOps environment, apply, deploy, smoke.
 
-Pipeline variables `BASE_URL_DEV|TEST|PRD` must be set.
+The E2E base URL is taken from the deploy job's Terraform output; no `BASE_URL_*` variables are needed.
